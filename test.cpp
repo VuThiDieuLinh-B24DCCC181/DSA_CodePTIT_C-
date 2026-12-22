@@ -1,80 +1,78 @@
 // Nơi để code test linh tinh của Linh
 
 
-
 #include <bits/stdc++.h>
 using namespace std;
 
-struct Node {
-    int data;
-    Node *left, *right;
-};
+vector<int> A[250001];
+bool check[250001];
 
-int search(int *M, int n, int x) {
-    for(int i = 0; i < n; i++) {
-        if(M[i] == x) return i;
+int dx[] = {-1,-1,-1,0,0,1,1,1};
+int dy[] = {-1,0,1,-1,1,-1,0,1};
+
+void DFS(int u) {
+    check[u] = true;
+
+    for(auto v : A[u]) {
+        if(!check[v]) {
+            DFS(v);
+        }
     }
-    return -1;
-}
-
-// Buoc 1: Dung cay tu Inorder va Preorder
-Node* Create(int *M, int n, int *N) {
-    if(n == 0) return NULL;
-
-    int x = search(M, n, N[0]);
-
-    Node* root = new Node;
-    root->data = N[0];
-
-    root->left = Create(M, x, N + 1);
-    root->right = Create(M + x + 1, n - x - 1, N + x + 1);
-
-    return root;
-}
-
-// Buoc 2: Duyet Postorder
-void Postorder(Node* root) {
-    if(root == NULL) return;
-
-    Postorder(root->left);
-    Postorder(root->right);
-
-    cout << root->data << " ";
-}
-
-// Giai phong bo nho
-void DeleteTree(Node* root) {
-    if(root == NULL) return;
-
-    DeleteTree(root->left);
-    DeleteTree(root->right);
-
-    delete root;
 }
 
 int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
     int t;
     cin >> t;
 
     while(t--) {
-        int n;
-        cin >> n;
+        for(int i = 0; i < 250001; i++) {
+            A[i].clear();
+        }
+        memset(check, false, sizeof(check));
 
-        int M[1000], N[1000];
+        int n, m;
+        cin >> n >> m;
 
-        for(int i = 0; i < n; i++)
-            cin >> M[i];
+        int M[501][501];
 
-        for(int i = 0; i < n; i++)
-            cin >> N[i];
+        for(int i = 0; i < n; i++) {
+            for(int j = 0; j < m; j++) {
+                cin >> M[i][j];
+            }
+        }
 
-        Node* root = Create(M, n, N);
+        for(int i = 0; i < n; i++) {
+            for(int j = 0; j < m; j++) {
+                if(M[i][j] == 1) {
+                    int u = i * m + j;
 
-        Postorder(root);
-        cout << "\n";
+                    for(int k = 0; k < 8; k++) {
+                        int x = i + dx[k];
+                        int y = j + dy[k];
 
-        DeleteTree(root);
+                        if(x >= 0 && x < n && y >= 0 && y < m) {
+                            if(M[x][y] == 1) {
+                                int v = x * m + y;
+                                A[u].push_back(v);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        int cnt = 0;
+
+        for(int i = 0; i < n * m; i++) {
+            if(M[i / m][i % m] == 1 && !check[i]) {
+                DFS(i);
+                cnt++;
+            }
+        }
+
+        cout << cnt << "\n";
     }
-
-    return 0;
 }
