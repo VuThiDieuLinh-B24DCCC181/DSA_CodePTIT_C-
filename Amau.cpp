@@ -43,3 +43,59 @@ int main() {
 }
 
 */
+
+
+/* -----Mẫu CÂY NHỊ PHÂN------
+
+#include <bits/stdc++.h>
+using namespace std;
+
+struct node {
+    int data;
+    node* pLeft;
+    node* pRight;
+
+    node(int u) {
+        this-> data = u;
+        pLeft = pRight = NULL;
+    }
+};
+typedef node* tree;
+
+void addnode(tree& T, int u, int v, char c) {
+    if(T == NULL) {
+        T = new node(u);
+        node *p = new node(v);
+        if(c == 'L') T->pLeft = p;
+        else T->pRight =p;
+    } else {
+        if(T->data == u) {
+            node *p = new node(v);
+            if(c == 'L') T->pLeft = p;
+            else T->pRight =p;
+        } else {
+            if(T->pLeft != NULL) addnode(T->pLeft,u,v,c);
+            if(T->pRight != NULL) addnode(T->pRight,u,v,c);
+        }
+    }
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int t;
+    cin >> t;
+    while (t--) {
+        int n; cin >> n;
+        tree T = NULL;
+        for(int i=0;i<n;i++) {
+            int u,v; char c;
+            cin >> u >> v >> c;
+
+            addnode(T,u,v,c);
+        }
+    }
+}
+
+*/

@@ -1,0 +1,79 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+struct node {
+    int data;
+    node* pLeft;
+    node* pRight;
+
+    node(int u) {
+        this-> data = u;
+        pLeft = pRight = NULL;
+    }
+};
+typedef node* tree;
+
+void addnode(tree& T, int u, int v, char c) {
+    if(T == NULL) {
+        T = new node(u);
+        node *p = new node(v);
+        if(c == 'L') T->pLeft = p;
+        else T->pRight =p;
+    } else {
+        if(T->data == u) {
+            node *p = new node(v);
+            if(c == 'L') T->pLeft = p;
+            else T->pRight =p;
+        } else {
+            if(T->pLeft != NULL) addnode(T->pLeft,u,v,c);
+            if(T->pRight != NULL) addnode(T->pRight,u,v,c);
+        }
+    }
+}
+
+void Load(tree T) {
+    if(T == NULL) return;
+    stack<tree> S1,S2;
+    S1.push(T);
+    
+    while(S1.size() || S2.size()) {
+        while(S1.size()) {
+            tree tmp = S1.top(); 
+            S1.pop();
+
+            cout << tmp->data << " ";
+            if(tmp->pRight != NULL) S2.push(tmp->pRight);
+            if(tmp->pLeft != NULL) S2.push(tmp->pLeft);
+        }
+
+        while(S2.size()) {
+            tree tmp = S2.top(); 
+            S2.pop();
+
+            cout << tmp->data << " ";
+            if(tmp->pLeft != NULL) S1.push(tmp->pLeft);
+            if(tmp->pRight != NULL) S1.push(tmp->pRight);
+        }
+    }
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int t;
+    cin >> t;
+    while (t--) {
+        int n; cin >> n;
+        tree T = NULL;
+        for(int i=0;i<n;i++) {
+            int u,v; char c;
+            cin >> u >> v >> c;
+
+            addnode(T,u,v,c);
+        }
+
+        Load(T);
+        cout << "\n";
+    }
+}

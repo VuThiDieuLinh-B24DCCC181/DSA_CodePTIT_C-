@@ -4,75 +4,91 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-vector<int> A[250001];
-bool check[250001];
+struct node {
+    int data;
+    node* pLeft;
+    node* pRight;
 
-int dx[] = {-1,-1,-1,0,0,1,1,1};
-int dy[] = {-1,0,1,-1,1,-1,0,1};
+    node(int x) {
+        this->data = x;
+        pLeft = pRight = NULL;
+    }
+};
 
-void DFS(int u) {
-    check[u] = true;
+void Add(node*& T, int u, int v, char c) {
+    if (T == NULL) {
+        T = new node(u);
+        node* p = new node(v);
 
-    for(auto v : A[u]) {
-        if(!check[v]) {
-            DFS(v);
+        if (c == 'L') T->pLeft = p;
+        else T->pRight = p;
+    }
+    else {
+        if (T->data == u) {
+            node* p = new node(v);
+
+            if (c == 'L') T->pLeft = p;
+            else T->pRight = p;
+        }
+        else {
+            if (T->pLeft != NULL) Add(T->pLeft, u, v, c);
+            if (T->pRight != NULL) Add(T->pRight, u, v, c);
+        }
+    }
+}
+
+void Load(node* T) {
+    if (T == NULL) return;
+
+    stack<node*> S1, S2;
+    S1.push(T);
+
+    while (S1.size() || S2.size()) {
+        while (S1.size()) {
+            node* tmp = S1.top();
+            S1.pop();
+
+            cout << tmp->data << " ";
+
+            if (tmp->pRight != NULL) S2.push(tmp->pRight);
+            if (tmp->pLeft != NULL) S2.push(tmp->pLeft);
+        }
+
+        while (S2.size()) {
+            node* tmp = S2.top();
+            S2.pop();
+
+            cout << tmp->data << " ";
+
+            if (tmp->pLeft != NULL) S1.push(tmp->pLeft);
+            if (tmp->pRight != NULL) S1.push(tmp->pRight);
         }
     }
 }
 
 int main() {
-    ios::sync_with_stdio(false);
-    cin.tie(nullptr);
+    cin.tie(0);
+    ios_base::sync_with_stdio(false);
+    cout.tie(0);
 
     int t;
     cin >> t;
 
-    while(t--) {
-        for(int i = 0; i < 250001; i++) {
-            A[i].clear();
-        }
-        memset(check, false, sizeof(check));
+    while (t--) {
+        int n;
+        cin >> n;
 
-        int n, m;
-        cin >> n >> m;
+        node* T = NULL;
 
-        int M[501][501];
+        for (int i = 0; i < n; i++) {
+            int u, v;
+            char c;
 
-        for(int i = 0; i < n; i++) {
-            for(int j = 0; j < m; j++) {
-                cin >> M[i][j];
-            }
+            cin >> u >> v >> c;
+            Add(T, u, v, c);
         }
 
-        for(int i = 0; i < n; i++) {
-            for(int j = 0; j < m; j++) {
-                if(M[i][j] == 1) {
-                    int u = i * m + j;
-
-                    for(int k = 0; k < 8; k++) {
-                        int x = i + dx[k];
-                        int y = j + dy[k];
-
-                        if(x >= 0 && x < n && y >= 0 && y < m) {
-                            if(M[x][y] == 1) {
-                                int v = x * m + y;
-                                A[u].push_back(v);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        int cnt = 0;
-
-        for(int i = 0; i < n * m; i++) {
-            if(M[i / m][i % m] == 1 && !check[i]) {
-                DFS(i);
-                cnt++;
-            }
-        }
-
-        cout << cnt << "\n";
+        Load(T);
+        cout << endl;
     }
 }
